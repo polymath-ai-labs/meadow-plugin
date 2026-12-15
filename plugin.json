@@ -1,0 +1,32 @@
+{
+  "name": "meadow",
+  "displayName": "Meadow",
+  "version": "0.1.0",
+  "description": "Use Meadow BYOK model routing, cloud machines, coding agents, CI runners, and spend controls from your coding agent.",
+  "author": {
+    "name": "Polymath AI Labs",
+    "url": "https://usemeadow.ai"
+  },
+  "homepage": "https://docs.usemeadow.ai",
+  "repository": "https://github.com/polymath-ai-labs/meadow-plugin",
+  "license": "MIT",
+  "keywords": [
+    "meadow",
+    "mcp",
+    "machines",
+    "models",
+    "byok",
+    "coding-agents",
+    "ci-runners"
+  ],
+  "skills": [
+    "./.agents/skills"
+  ],
+  "suggestedPrompts": [
+    "Dry-run a 4-CPU Linux machine route across my enabled Meadow providers and estimate the hourly cost.",
+    "List the models my Meadow API key can call and configure the OpenAI SDK to use Meadow.",
+    "Run an isolated coding task on a Meadow machine with meadow code and review the diff.",
+    "Show how to configure ephemeral GitHub Actions runners on Meadow using meadow-medium and meadow-macos labels.",
+    "Inspect my current Meadow API key limits, project budget, and ZDR posture."
+  ]
+}
