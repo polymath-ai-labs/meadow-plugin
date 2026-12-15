@@ -1,0 +1,23 @@
+{
+  "name": "meadow",
+  "version": "0.1.0",
+  "description": "Use Meadow BYOK model routing, cloud machines, coding agents, CI runners, and spend controls from Claude Code.",
+  "author": {
+    "name": "Polymath AI Labs",
+    "url": "https://usemeadow.ai"
+  },
+  "homepage": "https://docs.usemeadow.ai",
+  "repository": "https://github.com/polymath-ai-labs/meadow-plugin",
+  "license": "MIT",
+  "keywords": [
+    "meadow",
+    "mcp",
+    "machines",
+    "models",
+    "byok",
+    "coding-agents",
+    "ci-runners"
+  ],
+  "skills": "./.agents/skills",
+  "mcpServers": "./.mcp.json"
+}

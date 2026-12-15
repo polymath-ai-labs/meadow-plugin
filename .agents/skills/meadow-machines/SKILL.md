@@ -1,0 +1,69 @@
+---
+name: meadow-machines
+description: >-
+  Manage isolated Meadow cloud machines across providers: dry-run routing,
+  sizing, GPU and macOS placement, command execution, file transfer, SSH,
+  snapshots, volumes, and cleanup. Use whenever creating, inspecting, or
+  operating on Meadow machines.
+---
+
+# Meadow Machines
+
+Use Meadow `/v1/machines` (via `meadow mcp` or the `meadow` CLI) to run isolated compute across your own provider keys.
+
+## Workflow
+
+1. **Inspect providers or dry-run first:** Call `list_providers` / `get_provider` or `route_machine` (`meadow machine route`) before creating GPU, macOS, or specialized machines so you see eligible providers, hourly rates, and estimated spend holds.
+2. **Create with a hard timeout:** Always set `timeout_seconds` on `create_machine` (or `--timeout` on `meadow machine create`) so forgotten machines stop automatically.
+3. **Run commands and transfer files:** Use `exec_in_machine` (`meadow machine exec`) and `upload_file` / `download_file` (`meadow machine cp`).
+4. **Always clean up:** Call `delete_machine` (`meadow machine delete`) in a cleanup step, even after failures. Both `terminated` and `terminating` mean deletion succeeded.
+
+## Sizing and Routing
+
+- **Size presets (`size` / `--size`):** `xs` (1 CPU / 2048 MB), `s` (2 / 4096), `m` (4 / 8192), `l` (8 / 16384), `xl` (16 / 32768), `xxl` (32 / 65536). Or pass explicit `cpu`, `memory_mb`, and `disk_mb`.
+- **Provider selection:** Default machine route tries `daytona` and `modal`. Target any of the 24 machine providers (including `aws`, `gcp`, `digitalocean`, `runpod`, `boxd`, `byoc`) with `provider_order` / `provider_only` (MCP `create_machine`) or `--provider` / `--body` (CLI).
+- **Capacity queue (Preview):** Pass `queue_timeout_seconds` on `create_machine` or `--queue [duration]` on `meadow machine create` to wait in the opt-in capacity queue with zero spend hold until dispatch admission.
+- **BYOC nodes (Preview):** Enroll customer-owned Linux or macOS hardware via `meadow node join`, `meadow node approve`, `meadow node run`, `meadow node list`, and `meadow node revoke`, then target `byoc`.
+- **Capabilities and isolation:** Filter with `capabilities` (for example `docker`, `desktop`, `pause`, `memory_pause`) and `isolation` (`container`, `gvisor`, `vm`).
+
+## GPUs and macOS
+
+- **GPUs:** Pass `gpu: {"type": ["H100", "L40S"], "count": 1}` in `create_machine` / `route_machine`, or `--gpu H100 --gpu L40S --gpu-count 1` in `meadow machine create` / `meadow machine route`. Append `!` (for example `H100!`) for an exact hardware pin.
+- **macOS per-second vs 24h leases:** Short macOS jobs (`--os macos`) route only to per-second Apple silicon providers (`offstage`, `hyperbrowser`, or an enrolled `byoc` Mac Mini) by default. Dedicated 24-hour Mac leases (`daytona`, `instabox`, `reserved_period_seconds: 86400`) are excluded unless the user explicitly opts in with `--allow-reserved-lease` via CLI or REST API. MCP `create_machine` excludes macOS lease purchase fields on purpose.
+
+```bash
+# Dry-run a price-sorted L4 GPU route
+meadow machine route --gpu L4 --gpu-count 1 --provider '{"sort":"price"}'
+
+# Dry-run a short per-second macOS route (excludes 24h leases)
+meadow machine route --os macos --timeout-seconds 1800
+
+# Create, run, copy, and delete a Linux machine
+MACHINE_ID=$(meadow machine create --image python:3.12-slim --size s --timeout 600 --json | jq -r .id)
+meadow machine exec "$MACHINE_ID" -- python -c 'print(6 * 7)'
+meadow machine cp -r ./task "$MACHINE_ID":/work
+meadow machine delete "$MACHINE_ID"
+```
+
+## MCP Tools vs CLI
+
+| Task | MCP tool (`meadow mcp`) | CLI (`meadow`) |
+| --- | --- | --- |
+| Dry-run route | `route_machine` | `meadow machine route` |
+| Create / list / inspect | `create_machine`, `list_machines`, `get_machine` | `meadow machine create`, `meadow machine list`, `meadow machine get`, `meadow machine status`, `meadow machine wait` |
+| Pause / resume / fork | `pause_machine`, `resume_machine`, `fork_machine` | `meadow machine pause`, `meadow machine resume`, `meadow machine fork` |
+| Delete | `delete_machine` | `meadow machine delete` |
+| Run commands | `exec_in_machine`, `list_exec_ports` | `meadow machine exec`, `meadow execs get`, `meadow execs stdin`, `meadow execs kill` |
+| Files | `upload_file`, `download_file`, `list_files`, `stat_file`, `make_directory`, `copy_file`, `move_file`, `delete_file`, `search_files`, `search_file_contents`, `find_in_files`, `bulk_read_files` | `meadow machine cp`, `meadow files list`, `meadow files read`, `meadow files write` |
+| Logs and metrics | `get_machine_logs`, `get_machine_metrics` | `meadow machine logs`, `meadow machine metrics` |
+| Snapshots and volumes | `create_snapshot`, `list_snapshots`, `get_snapshot`, `delete_snapshot`, `create_volume`, `list_volumes`, `get_volume`, `delete_volume` | `meadow snapshots create`, `meadow snapshots list`, `meadow volumes create`, `meadow volumes list` |
+| Images | `create_image`, `list_images`, `get_image`, `delete_image`, `get_image_build_logs` | `meadow images build`, `meadow images list`, `meadow images delete` |
+| SSH and exposed ports | Excluded from MCP (secret material) | `meadow machine ssh`, `meadow ports` |
+
+## Guardrails
+
+- **Non-zero exit codes:** `exec_in_machine` returns HTTP 200 even when the remote command fails. Always read `exit_code`.
+- **Output truncation:** `exec_in_machine` caps `stdout` and `stderr` at the last 50,000 bytes (`stdout_truncated`, `stderr_truncated`), and `download_file` caps reads at 100,000 bytes (`truncated`). For large output, write to a file and copy it with `meadow machine cp`.
+- **Background commands:** `exec_in_machine` with `background: true` returns an exec ID immediately; redirect output to a file or follow it with `meadow execs get <machine_id> <exec_id> --follow`.
+- **Network rules:** Use `network: {"block_all": true}` or `network: {"allow_domains": [...]}` on create, or `meadow machine network` on a running machine.
+- **SSH and ports:** Request `ssh: true` (`--ssh`) and `ports: [8000]` (`--port 8000`) at create time; they cannot be added later.

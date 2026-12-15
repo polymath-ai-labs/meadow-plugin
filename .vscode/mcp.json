@@ -1,0 +1,9 @@
+{
+  "servers": {
+    "meadow": {
+      "type": "stdio",
+      "command": "meadow",
+      "args": ["mcp"]
+    }
+  }
+}
