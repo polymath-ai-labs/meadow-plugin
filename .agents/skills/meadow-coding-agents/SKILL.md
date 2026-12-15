@@ -47,7 +47,9 @@ Default native batch CLIs (`claude --print`, `codex exec`, `opencode run`, `agy 
 
 For quick code execution in a machine's interpreter (Preview), use MCP `run_machine_code` and `list_machine_code_contexts` (or CLI `meadow code run` and `meadow code contexts`).
 
-## 3. Interactive ADEs (`meadow ade` and `meadow code open`)
+## 3. Interactive ADEs (`meadow ade` and `meadow code open`) (Preview)
+
+`POST /v1/machines/{machine_id}/connections` is in Preview and off by default behind the `machine-connections` feature flag (returns `403 feature_disabled` until enabled for your account or project). `meadow code open` requires a running machine on a pinned native SSH provider (`modal` or `munito`) created with `--ssh`.
 
 List active and paused machines across enabled providers, then wire a managed SSH alias for VS Code, Cursor, T3 Code, or Orca:
 
@@ -65,7 +67,7 @@ meadow code open mch_... --editor t3 --folder /workspace
 meadow code open mch_... --editor orca --folder /workspace
 ```
 
-- `meadow code proxy <machine_id>` runs as an OpenSSH `ProxyCommand` over Tier 1 native SSH or Tier 2 binary WebSocket relay (never a raw PTY, never credentials in URLs).
+- `meadow code proxy <machine_id>` runs as an OpenSSH `ProxyCommand` over Tier 1 native SSH or Tier 2 binary WebSocket relay (never a raw PTY, never credentials in URLs). Tier 2 binary WebSocket relay is in Preview and requires an active guest relay peer; `meadow code open` fails closed on pending relays or missing full host keys.
 - Pass `--refresh` to `meadow code open` if a cached native SSH credential becomes stale after key rotation or resume.
 
 ## 4. Agent Sign-Ins and Machine Secrets

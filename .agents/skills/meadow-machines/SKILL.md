@@ -21,15 +21,15 @@ Use Meadow `/v1/machines` (via `meadow mcp` or the `meadow` CLI) to run isolated
 ## Sizing and Routing
 
 - **Size presets (`size` / `--size`):** `xs` (1 CPU / 2048 MB), `s` (2 / 4096), `m` (4 / 8192), `l` (8 / 16384), `xl` (16 / 32768), `xxl` (32 / 65536). Or pass explicit `cpu`, `memory_mb`, and `disk_mb`.
-- **Provider selection:** Default machine route tries `daytona` and `modal`. Target any of the 24 machine providers (including `aws`, `gcp`, `digitalocean`, `runpod`, `boxd`, `byoc`) with `provider_order` / `provider_only` (MCP `create_machine`) or `--provider` / `--body` (CLI).
+- **Provider selection:** Default machine route tries `daytona` and `modal`. Meadow registers 26 machine providers; target active compute providers (including `aws`, `gcp`, `digitalocean`, `runpod`, `lambda`, `beam`, `boxd`, `byoc`; `boxesdev` is reserved with no public API yet and `starsling` is CI-only via `meadow-ci-runners`) with `provider_order` / `provider_only` (MCP `create_machine`) or `--provider` / `--body` (CLI).
 - **Capacity queue (Preview):** Pass `queue_timeout_seconds` on `create_machine` or `--queue [duration]` on `meadow machine create` to wait in the opt-in capacity queue with zero spend hold until dispatch admission.
-- **BYOC nodes (Preview):** Enroll customer-owned Linux or macOS hardware via `meadow node join`, `meadow node approve`, `meadow node run`, `meadow node list`, and `meadow node revoke`, then target `byoc`.
-- **Capabilities and isolation:** Filter with `capabilities` (for example `docker`, `desktop`, `pause`, `memory_pause`) and `isolation` (`container`, `gvisor`, `vm`).
+- **BYOC nodes (Preview):** Enroll customer-owned Linux or macOS hardware via `meadow node join`, `meadow node approve`, `meadow node run`, `meadow node list`, and `meadow node revoke`, then target `byoc` with owner-only `isolation: "host"` (`max_slots: 1`, for example `meadow machine create --provider byoc --isolation host --timeout 600`).
+- **Capabilities and isolation:** Filter with `capabilities` (for example `docker`, `desktop`, `pause`, `memory_pause`) and `isolation` (`container`, `gvisor`, `vm`, or owner-only `host` for BYOC).
 
 ## GPUs and macOS
 
 - **GPUs:** Pass `gpu: {"type": ["H100", "L40S"], "count": 1}` in `create_machine` / `route_machine`, or `--gpu H100 --gpu L40S --gpu-count 1` in `meadow machine create` / `meadow machine route`. Append `!` (for example `H100!`) for an exact hardware pin.
-- **macOS per-second vs 24h leases:** Short macOS jobs (`--os macos`) route only to per-second Apple silicon providers (`offstage`, `hyperbrowser`, or an enrolled `byoc` Mac Mini) by default. Dedicated 24-hour Mac leases (`daytona`, `instabox`, `reserved_period_seconds: 86400`) are excluded unless the user explicitly opts in with `--allow-reserved-lease` via CLI or REST API. MCP `create_machine` excludes macOS lease purchase fields on purpose.
+- **macOS per-second vs 24h leases:** Short macOS jobs (`--os macos` or MCP `create_machine` with `os: "macos"`) route only to per-second Apple silicon providers (`offstage`, `hyperbrowser`, or an enrolled `byoc` Mac Mini with `isolation: "host"`) by default. Dedicated 24-hour Mac leases (`daytona`, `instabox`, `reserved_period_seconds: 86400`) are excluded unless the user explicitly opts in with `--allow-reserved-lease` via CLI or REST API. MCP `create_machine` accepts `os: "macos"` for per-second providers while deliberately excluding `allow_reserved_lease` and other 24-hour Mac lease purchase fields.
 
 ```bash
 # Dry-run a price-sorted L4 GPU route
