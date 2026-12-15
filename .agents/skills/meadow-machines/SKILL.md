@@ -16,7 +16,7 @@ Use Meadow `/v1/machines` (via `meadow mcp` or the `meadow` CLI) to run isolated
 1. **Inspect providers or dry-run first:** Call `list_providers` / `get_provider` or `route_machine` (`meadow machine route`) before creating GPU, macOS, or specialized machines so you see eligible providers, hourly rates, and estimated spend holds.
 2. **Create with a hard timeout:** Always set `timeout_seconds` on `create_machine` (or `--timeout` on `meadow machine create`) so forgotten machines stop automatically.
 3. **Run commands and transfer files:** Use `exec_in_machine` (`meadow machine exec`) and `upload_file` / `download_file` (`meadow machine cp`).
-4. **Always clean up:** Call `delete_machine` (`meadow machine delete`) in a cleanup step, even after failures. Both `terminated` and `terminating` mean deletion succeeded.
+4. **Always clean up:** Call `delete_machine` (`meadow machine delete`) in a cleanup step, even after failures. HTTP 204 (`terminated`) means deletion finished. HTTP 202 (`terminating`) means deletion was requested; wait for HTTP 204 or passive status `terminated` before assuming billing stopped. Minimum charges can still apply.
 
 ## Sizing and Routing
 
@@ -67,3 +67,4 @@ meadow machine delete "$MACHINE_ID"
 - **Background commands:** `exec_in_machine` with `background: true` returns an exec ID immediately; redirect output to a file or follow it with `meadow execs get <machine_id> <exec_id> --follow`.
 - **Network rules:** Use `network: {"block_all": true}` or `network: {"allow_domains": [...]}` on create, or `meadow machine network` on a running machine.
 - **SSH and ports:** Request `ssh: true` (`--ssh`) and `ports: [8000]` (`--port 8000`) at create time; they cannot be added later.
+- **Passive polling:** Full `get_machine` (`meadow machine get`) resets the machine idle timer. Prefer `list_machines` or `meadow machine status` in polling loops to watch passively.
