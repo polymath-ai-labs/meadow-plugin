@@ -1,7 +1,7 @@
 {
   "name": "meadow",
   "displayName": "Meadow",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Use Meadow BYOK model routing, cloud machines, coding agents, CI runners, and spend controls from Cursor.",
   "author": {
     "name": "Polymath AI Labs",
