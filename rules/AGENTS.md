@@ -11,7 +11,7 @@ Follow these rules whenever you manage Meadow machines, call models, or inspect 
 
 ## Machines and Cost Safety
 
-- Always use `/v1/machines` (and `meadow machine` / `meadow mcp` tools). Never call retired sandbox paths.
+- Always use `/v1/machines` (and `meadow machine` / `meadow mcp` tools).
 - Machines run in the user's provider account and bill until they end. Always set `timeout_seconds` on `create_machine` (or `--timeout` on `meadow machine create`).
 - Dry-run expensive GPU or macOS routes first with `route_machine` or `meadow machine route`.
 - Never opt into 24-hour dedicated macOS leases (`--allow-reserved-lease`) without explicit user approval. MCP `create_machine` intentionally excludes macOS lease purchase fields.
