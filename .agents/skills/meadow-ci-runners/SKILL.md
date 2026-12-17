@@ -60,9 +60,11 @@ meadow keys create \
 - **Clean toolchain snapshots:** Bake base dependencies into a snapshot (`create_snapshot`, `meadow snapshots create`) without secrets or job workspaces, then boot with `snapshot_id`.
 - **Volumes for trusted private CI caches:** Create project volumes (`create_volume`, `meadow volumes create`) and mount read-only or per-pipeline cache directories. Never share writable cache volumes across untrusted forks.
 
-## 4. StarSling CI Inspection
+## 4. StarSling CI Inspection (Preview, Off by Default)
 
-If your organization runs managed GitHub Actions runners on StarSling, inspect runs, failures, timings, costs, and persistent disks through Meadow:
+StarSling is a CI-only provider and is off by default (`403 feature_disabled` until enabled for your account or project). Do not route interactive `/v1/machines` creates to `starsling`.
+
+Check features with `get_current_key` and availability with `list_providers`. Once enabled, use StarSling to inspect GitHub Actions runs, failures, timings, costs, and persistent disks.
 
 - **MCP:** `list_star_sling_runs`, `get_star_sling_run`, `list_star_sling_jobs`, `get_star_sling_job`, `get_star_sling_logs`, `diagnose_star_sling_failure`, `get_star_sling_time`, `get_star_sling_top`, `get_star_sling_usage`, `get_star_sling_bill`, `list_star_sling_labels`, `list_star_sling_disks`, `delete_star_sling_disk`
 - **CLI:** `meadow starsling runs`, `meadow starsling jobs`, `meadow starsling logs`, `meadow starsling why`, `meadow starsling time`, `meadow starsling usage`, `meadow starsling labels`, `meadow starsling disks`

@@ -4,6 +4,8 @@ Official plugin package for [Meadow](https://usemeadow.ai): BYOK model routing, 
 
 One canonical Agent Skills source (`.agents/skills/`) powers native plugins for **Claude Code**, **Cursor**, **Codex**, and **Antigravity (AGY)** plus 1-click install configs for **VS Code / GitHub Copilot**, **OpenCode**, **Windsurf**, and `npx skills add`.
 
+Plugin v0.1.4 tracks Meadow CLI v0.2.10. The `mdw` alias accepts the same commands.
+
 ## Prerequisites
 
 1. Install the `meadow` CLI (includes `meadow mcp`):

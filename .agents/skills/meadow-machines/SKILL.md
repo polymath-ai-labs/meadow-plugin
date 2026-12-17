@@ -13,7 +13,7 @@ Use Meadow `/v1/machines` (via `meadow mcp` or the `meadow` CLI) to run isolated
 
 ## Workflow
 
-1. **Inspect providers or dry-run first:** Call `list_providers` / `get_provider` or `route_machine` (`meadow machine route`) before creating GPU, macOS, or specialized machines so you see eligible providers, hourly rates, and estimated spend holds.
+1. **Check enabled features and providers first:** Call `get_current_key` (`GET /v1/key`) to inspect enabled feature flags and `list_providers` (`GET /v1/providers`) or `route_machine` (`meadow machine route`) before creating GPU, macOS, or specialized machines so you see eligible providers, hourly rates, and estimated spend holds.
 2. **Create with a hard timeout:** Always set `timeout_seconds` on `create_machine` (or `--timeout` on `meadow machine create`) so forgotten machines stop automatically.
 3. **Run commands and transfer files:** Use `exec_in_machine` (`meadow machine exec`) and `upload_file` / `download_file` (`meadow machine cp`).
 4. **Always clean up:** Call `delete_machine` (`meadow machine delete`) in a cleanup step, even after failures. HTTP 204 (`terminated`) means deletion finished. HTTP 202 (`terminating`) means deletion was requested; wait for HTTP 204 or passive status `terminated` before assuming billing stopped. Minimum charges can still apply.
@@ -21,7 +21,8 @@ Use Meadow `/v1/machines` (via `meadow mcp` or the `meadow` CLI) to run isolated
 ## Sizing and Routing
 
 - **Size presets (`size` / `--size`):** `xs` (1 CPU / 2048 MB), `s` (2 / 4096), `m` (4 / 8192), `l` (8 / 16384), `xl` (16 / 32768), `xxl` (32 / 65536). Or pass explicit `cpu`, `memory_mb`, and `disk_mb`.
-- **Provider selection:** Default machine route tries `daytona` and `modal`. Meadow registers 26 machine providers; target active compute providers (including `aws`, `gcp`, `digitalocean`, `runpod`, `lambda`, `beam`, `boxd`, `byoc`; `boxesdev` is reserved with no public API yet and `starsling` is CI-only via `meadow-ci-runners`) with `provider_order` / `provider_only` (MCP `create_machine`) or `--provider` / `--body` (CLI).
+- **Provider selection:** Meadow tries `daytona` and `modal` by default. It registers 26 machine providers. Choose eligible providers with `provider_order` or `provider_only` in MCP, or `--provider` or `--body` in the CLI. Options include `digitalocean`, `runpod`, `lambda`, `beam`, `boxd`, and `byoc`. The reserved provider `boxesdev` has no public API yet.
+- **Preview providers:** `aws`, `gcp`, `blacksmith`, and `starsling` return `403 feature_disabled` until enabled for your account or project. StarSling only supports CI. Use the `meadow-ci-runners` skill and `/v1/providers/starsling` routes.
 - **Capacity queue (Preview):** Pass `queue_timeout_seconds` on `create_machine` or `--queue [duration]` on `meadow machine create` to wait in the opt-in capacity queue with zero spend hold until dispatch admission.
 - **BYOC nodes (Preview):** Attach an interactive Linux or macOS host with `meadow machine attach` (commandless `meadow machine create --provider byoc --isolation host --timeout 600`), or enroll a persistent one-shot node via `meadow node join`, `meadow node approve`, `meadow node run`, `meadow node list`, and `meadow node revoke` and pass `--command '["true"]'` without `--workdir` (`meadow machine create --provider byoc --isolation host --command '["true"]' --timeout 600`).
 - **Capabilities and isolation:** Filter with `capabilities` (for example `docker`, `desktop`, `pause`, `memory_pause`) and `isolation` (`container`, `gvisor`, `vm`, or owner-only `host` for BYOC).
@@ -68,3 +69,13 @@ meadow machine delete "$MACHINE_ID"
 - **Network rules:** Use `network: {"block_all": true}` or `network: {"allow_domains": [...]}` on create, or `meadow machine network` on a running machine.
 - **SSH and ports:** Request `ssh: true` (`--ssh`) and `ports: [8000]` (`--port 8000`) at create time; they cannot be added later.
 - **Passive polling:** Full `get_machine` (`meadow machine get`) resets the machine idle timer. Prefer `list_machines` or `meadow machine status` in polling loops to watch passively.
+
+## Machine options
+
+- Use `meadow machine create --capability docker` without an image or snapshot. Meadow skips defaults that lack Docker and starts the daemon before reporting the machine as running.
+- For a custom image, `meadow images build --with-docker` installs Docker. Start the daemon separately on a supported machine.
+- On create, use `--cost-tier cheap`, `balanced`, or `fast` to rank eligible providers. Use `--spread-providers` to try the least loaded first. Set `--max-per-provider` to cap active machines per provider in the project.
+- With `--webhook-url`, select events with `--webhook-events running,failed,terminated`. Read the signing key with `--webhook-secret-env` or `--webhook-secret-file`.
+- Use `meadow machine extend MACHINE_ID --by 2h` to add two hours. Check the extra spend hold and provider limit first.
+- Preview the matches with `meadow machine delete --label job=build --dry-run`. Confirm the list before removing `--dry-run`.
+- In Preview, use `meadow machine inbox` for private messages and `meadow bus` for project channels.

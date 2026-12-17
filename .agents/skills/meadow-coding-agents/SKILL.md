@@ -91,3 +91,10 @@ meadow env set dev --auto-extend true --max-auto-extend 4h
 
 - `--safe-for-third-parties` on an environment (or `no_env: true` on `create_machine` / `--no-env` on `meadow machine create`) permanently withholds owner env vars, secret files, GitHub access, agent sign-ins, and repo setup scripts.
 - For untrusted tasks, combine `no_env: true`, `private_owner_only` where needed, a short-lived `models`-only key (or `model_access` on `create_machine`), and `network.allow_domains` restricted to Meadow's API host.
+
+## Model access and sign-ins
+
+- On machine creation, use `--model-access '{"limit":5}'` for a machine-bound model key with a spend limit (Preview).
+- Use `--agent` for one sign-in or `--agents` for a JSON array of one to three sign-ins.
+- Check a stored sign-in with `meadow agent-credentials verify CREDENTIAL_ID`.
+- Finish active turns before running `meadow machine agent-sign-in remove MACHINE_ID --agent claude-code`. Restart the agent afterward. Removal leaves copies and provider access intact.
